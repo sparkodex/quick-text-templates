@@ -1,0 +1,232 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Privacy Policy — Quick Text Templates</title>
+  <link rel="icon" type="image/png" href="assets/icon128.png" />
+  <style>
+    :root {
+      --bg: #f6f7fb;
+      --surface: #ffffff;
+      --border: #e2e6ef;
+      --text: #0f172a;
+      --muted: #475569;
+      --accent: #4f46e5;
+      --accent-soft: rgba(79, 70, 229, 0.10);
+    }
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: #0b0d14;
+        --surface: #151822;
+        --border: #262c3c;
+        --text: #f8fafc;
+        --muted: #94a3b8;
+        --accent: #818cf8;
+        --accent-soft: rgba(99, 102, 241, 0.18);
+      }
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      padding: 32px 16px 64px;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      font-size: 15px;
+      line-height: 1.65;
+      color: var(--text);
+      background: var(--bg);
+    }
+    .wrap {
+      max-width: 780px;
+      margin: 0 auto;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 28px 32px;
+    }
+    .back-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 13.5px;
+      font-weight: 600;
+      color: var(--accent);
+      text-decoration: none;
+      margin-bottom: 16px;
+    }
+    .back-link:hover { text-decoration: underline; }
+    .top {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding-bottom: 16px;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 22px;
+    }
+    .title-row {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .title-row img {
+      width: 34px;
+      height: 34px;
+      border-radius: 8px;
+      display: block;
+    }
+    h1 { margin: 0; font-size: 21px; }
+    .meta { font-size: 13px; color: var(--muted); margin-top: 2px; }
+    .lang-tabs { display: inline-flex; gap: 6px; }
+    .tab-btn {
+      padding: 6px 12px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: transparent;
+      color: var(--text);
+      font: inherit;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .tab-btn.active {
+      background: var(--accent-soft);
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+    h2 { font-size: 16px; margin: 22px 0 8px; }
+    p { margin: 0 0 12px; color: var(--muted); }
+    ul { margin: 0 0 12px; padding-left: 20px; color: var(--muted); }
+    li { margin-bottom: 6px; }
+    strong { color: var(--text); }
+    code {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 13px;
+      padding: 1px 5px;
+      border-radius: 4px;
+      background: var(--accent-soft);
+      color: var(--accent);
+    }
+    .hidden { display: none; }
+    .callout {
+      padding: 12px 16px;
+      border-radius: 10px;
+      background: var(--accent-soft);
+      color: var(--text);
+      font-weight: 500;
+      margin-bottom: 18px;
+    }
+  </style>
+</head>
+<body>
+  <main class="wrap">
+    <a class="back-link" href="index.html" id="backLink">← Back to Home</a>
+
+    <div class="top">
+      <div class="title-row">
+        <img src="assets/icon128.png" alt="" />
+        <div>
+          <h1 id="pageHeading">Privacy Policy — Quick Text Templates</h1>
+          <div class="meta" id="pageMeta">Effective Date: December 15, 2026</div>
+        </div>
+      </div>
+      <div class="lang-tabs" role="tablist">
+        <button id="btnEn" class="tab-btn active" type="button">English</button>
+        <button id="btnTr" class="tab-btn" type="button">Türkçe</button>
+      </div>
+    </div>
+
+    <!-- English (Default) -->
+    <article id="policyEn">
+      <div class="callout">
+        Quick Text Templates is 100% local and offline. It does not collect, store on external servers, sell, or share any personal data.
+      </div>
+
+      <h2>1. Data Collection</h2>
+      <p>Quick Text Templates does <strong>not</strong> collect, transmit, or share any personal information, browsing history, keystrokes, or template contents. The extension makes zero external network requests and contains no analytics, telemetry, crash reporting, or advertising trackers.</p>
+
+      <h2>2. Local Storage</h2>
+      <p>All data you create — including text templates, trigger aliases, folders, preferences (language, theme, shortcuts, date/time format), local usage counters, and your chosen site access lists — is stored solely on your own device using Chrome's built-in <code>chrome.storage.local</code> API.</p>
+      <p>If you choose to export a backup, a local JSON file is downloaded directly to your computer. Importing a backup reads only the file you select.</p>
+
+      <h2>3. Permissions &amp; How They Are Used</h2>
+      <ul>
+        <li><strong><code>storage</code>:</strong> Saves your templates, folders, and settings locally on your device.</li>
+        <li><strong><code>scripting</code>:</strong> Injects the local text-expansion script only into websites you explicitly approve.</li>
+        <li><strong><code>activeTab</code>:</strong> Reads the active tab's hostname when you open the popup so you can view status and toggle site access.</li>
+        <li><strong>Optional Host Permissions (<code>https://*/*</code>, <code>http://*/*</code>):</strong> Never granted on install; requested only when you explicitly approve a specific website or enable "Run on All Sites" mode. You can revoke any site permission at any time from the extension settings or Chrome's extension page.</li>
+      </ul>
+
+      <h2>4. Protection of Sensitive Fields</h2>
+      <p>To protect your security, the extension explicitly disables itself inside password inputs, credit card fields (<code>autocomplete="cc-*"</code>), one-time-code fields (<code>one-time-code</code>), disabled/read-only fields, and web code editors.</p>
+
+      <h2>5. Data Deletion &amp; Reset</h2>
+      <p>You can delete individual or multiple templates, empty the trash, use <strong>Reset All Data</strong> in General Settings, or uninstall the extension at any time. Uninstalling Quick Text Templates removes all locally stored extension data from Chrome.</p>
+
+      <h2>6. Changes &amp; Contact</h2>
+      <p>If this Privacy Policy is updated in future versions, the effective date above will be revised accordingly. For questions or support, please email <a href="mailto:spar.kodex@gmail.com" style="color:var(--accent);font-weight:600;">spar.kodex@gmail.com</a>.</p>
+    </article>
+
+    <!-- Turkish -->
+    <article id="policyTr" class="hidden">
+      <div class="callout">
+        Hızlı Metin Şablonları %100 yerel ve çevrimdışı çalışır. Hiçbir kişisel veriyi toplamaz, dış sunuculara göndermez, satmaz veya paylaşmaz.
+      </div>
+
+      <h2>1. Veri Toplama</h2>
+      <p>Hızlı Metin Şablonları kişisel bilgilerinizi, tarama geçmişinizi, klavye girdilerinizi veya şablon içeriklerinizi <strong>kesinlikle toplamaz, iletmez ve paylaşmaz</strong>. Eklenti hiçbir dış ağ isteği yapmaz; analitik, telemetri, takip kodu veya reklam içermez.</p>
+
+      <h2>2. Yerel Depolama</h2>
+      <p>Oluşturduğunuz tüm veriler — metin şablonları, tetikleyiciler, takma adlar, klasörler, tercihler (dil, tema, kısayol, tarih/saat biçimi), yerel kullanım sayaçları ve site erişim listeleriniz — yalnızca kendi cihazınızda Chrome'un yerleşik <code>chrome.storage.local</code> alanında saklanır.</p>
+      <p>Yedekleme dışa aktarma özelliğini kullandığınızda JSON dosyası doğrudan bilgisayarınıza indirilir; içe aktarma işlemi yalnızca sizin seçtiğiniz dosyayı yerel olarak okur.</p>
+
+      <h2>3. İzinler ve Kullanım Amaçları</h2>
+      <ul>
+        <li><strong><code>storage</code>:</strong> Şablonlarınızı, klasörlerinizi ve ayarlarınızı cihazınızda yerel olarak saklamak için.</li>
+        <li><strong><code>scripting</code>:</strong> Metin genişletme betiğini yalnızca açıkça izin verdiğiniz sitelere enjekte etmek için.</li>
+        <li><strong><code>activeTab</code>:</strong> Popup'ı açtığınızda aktif sekmenin alan adını gösterip o site için erişimi tek tıkla açıp kapatabilmeniz için.</li>
+        <li><strong>İsteğe Bağlı Site İzinleri (<code>https://*/*</code>, <code>http://*/*</code>):</strong> Kurulumda varsayılan olarak alınmaz; yalnızca bir siteye tekil onay verdiğinizde veya "Tüm Sitelerde Çalıştır" modunu seçtiğinizde istenir. İstediğiniz zaman eklenti ayarlarından veya Chrome uzantı ayarlarından geri alabilirsiniz.</li>
+      </ul>
+
+      <h2>4. Hassas Alanların Korunması</h2>
+      <p>Güvenliğiniz için eklenti şifre alanlarında, kredi kartı alanlarında (<code>autocomplete="cc-*"</code>), tek kullanımlık doğrulama kodu (<code>one-time-code</code>) alanlarında, salt okunur/pasif alanlarda ve web kod editörlerinde otomatik olarak devre dışı kalır.</p>
+
+      <h2>5. Verilerin Silinmesi ve Sıfırlama</h2>
+      <p>Şablonlarınızı tek tek veya topluca silebilir, çöp kutusunu boşaltabilir, Genel Ayarlar'dan <strong>Tüm Verileri Sıfırla</strong> seçeneğini kullanabilir veya eklentiyi dilediğiniz zaman kaldırabilirsiniz. Eklenti kaldırıldığında yerel depolamadaki tüm veriler Chrome tarafından otomatik olarak silinir.</p>
+
+      <h2>6. Değişiklikler ve İletişim</h2>
+      <p>Bu gizlilik politikası gelecek sürümlerde güncellenirse yukarıdaki yürürlük tarihi yenilenir. Sorularınız veya destek talepleriniz için <a href="mailto:spar.kodex@gmail.com" style="color:var(--accent);font-weight:600;">spar.kodex@gmail.com</a> adresine e-posta gönderebilirsiniz.</p>
+    </article>
+  </main>
+
+  <script>
+    const btnEn = document.getElementById('btnEn');
+    const btnTr = document.getElementById('btnTr');
+    const policyEn = document.getElementById('policyEn');
+    const policyTr = document.getElementById('policyTr');
+    const heading = document.getElementById('pageHeading');
+    const meta = document.getElementById('pageMeta');
+    const backLink = document.getElementById('backLink');
+
+    function setLang(lang) {
+      const isTr = lang === 'tr';
+      document.documentElement.lang = isTr ? 'tr' : 'en';
+      document.title = isTr ? 'Gizlilik Politikası — Hızlı Metin Şablonları' : 'Privacy Policy — Quick Text Templates';
+      btnEn.classList.toggle('active', !isTr);
+      btnTr.classList.toggle('active', isTr);
+      policyEn.classList.toggle('hidden', isTr);
+      policyTr.classList.toggle('hidden', !isTr);
+      heading.textContent = isTr ? 'Gizlilik Politikası — Hızlı Metin Şablonları' : 'Privacy Policy — Quick Text Templates';
+      meta.textContent = isTr ? 'Yürürlük Tarihi: 15 Aralık 2026' : 'Effective Date: December 15, 2026';
+      backLink.textContent = isTr ? '← Ana Sayfaya Dön' : '← Back to Home';
+    }
+
+    btnEn.onclick = () => setLang('en');
+    btnTr.onclick = () => setLang('tr');
+    const urlLang = new URLSearchParams(location.search).get('lang');
+    setLang(urlLang === 'tr' ? 'tr' : 'en');
+  </script>
+</body>
+</html>
+

@@ -1,0 +1,925 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Quick Text Templates — Fast, Private Text Expander for Chrome</title>
+  <meta name="description" content="Free, unlimited, 100% local Chrome text expander. Type short triggers like ;price or ;hi to expand full replies across WhatsApp Web, Gmail, Instagram DM & more." />
+  <link rel="icon" type="image/png" href="assets/icon128.png" />
+  <style>
+    :root {
+      --bg: #f6f7fb;
+      --surface: #ffffff;
+      --elevated: #f1f3f9;
+      --border: #e2e6ef;
+      --border-strong: #cbd3e2;
+      --text: #0f172a;
+      --secondary: #475569;
+      --muted: #64748b;
+      --accent: #4f46e5;
+      --accent-hover: #4338ca;
+      --accent-soft: rgba(79, 70, 229, 0.10);
+      --success: #15803d;
+      --success-soft: rgba(22, 163, 74, 0.12);
+      --shadow-sm: 0 2px 8px rgba(15, 23, 42, 0.05);
+      --shadow-lg: 0 24px 60px -16px rgba(15, 23, 42, 0.16);
+      --radius: 14px;
+      --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    }
+
+    :root[data-theme="dark"] {
+      --bg: #0b0d14;
+      --surface: #151822;
+      --elevated: #1c202d;
+      --border: #262c3c;
+      --border-strong: #374056;
+      --text: #f8fafc;
+      --secondary: #cbd5e1;
+      --muted: #94a3b8;
+      --accent: #6366f1;
+      --accent-hover: #818cf8;
+      --accent-soft: rgba(99, 102, 241, 0.18);
+      --success: #4ade80;
+      --success-soft: rgba(34, 197, 94, 0.16);
+      --shadow-sm: 0 2px 10px rgba(0, 0, 0, 0.35);
+      --shadow-lg: 0 28px 70px -12px rgba(0, 0, 0, 0.65);
+    }
+
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      font-family: var(--font-sans);
+      font-size: 15px;
+      line-height: 1.6;
+      color: var(--text);
+      background:
+        radial-gradient(circle at 15% 0%, rgba(79, 70, 229, 0.09), transparent 40%),
+        radial-gradient(circle at 85% 15%, rgba(16, 185, 129, 0.07), transparent 36%),
+        var(--bg);
+      -webkit-font-smoothing: antialiased;
+    }
+
+    a { color: inherit; text-decoration: none; }
+
+    .container {
+      width: 100%;
+      max-width: 1080px;
+      margin: 0 auto;
+      padding: 0 20px;
+    }
+
+    /* Navbar */
+    .nav {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      backdrop-filter: blur(12px);
+      background: color-mix(in srgb, var(--surface) 84%, transparent);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .nav-inner {
+      height: 64px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+
+    .brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 800;
+      font-size: 15.5px;
+      letter-spacing: -0.015em;
+    }
+
+    .brand img {
+      width: 30px;
+      height: 30px;
+      border-radius: 8px;
+      display: block;
+    }
+
+    .nav-links {
+      display: inline-flex;
+      align-items: center;
+      gap: 22px;
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--secondary);
+    }
+
+    .nav-links a:hover { color: var(--accent); }
+
+    .nav-controls {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .seg {
+      display: inline-flex;
+      padding: 3px;
+      border-radius: 9px;
+      background: var(--elevated);
+      border: 1px solid var(--border);
+    }
+
+    .seg button {
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      font: inherit;
+      font-size: 12.5px;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 6px;
+      cursor: pointer;
+    }
+
+    .seg button.active {
+      background: var(--surface);
+      color: var(--text);
+      box-shadow: var(--shadow-sm);
+    }
+
+    .icon-btn {
+      width: 34px;
+      height: 34px;
+      border-radius: 9px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--secondary);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+    }
+
+    .icon-btn:hover { border-color: var(--border-strong); color: var(--text); }
+
+    /* Hero */
+    .hero {
+      padding: 64px 0 42px;
+      text-align: center;
+    }
+
+    .eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 5px 14px;
+      border-radius: 999px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      box-shadow: var(--shadow-sm);
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--accent);
+      margin-bottom: 18px;
+    }
+
+    .hero h1 {
+      margin: 0 auto;
+      max-width: 780px;
+      font-size: clamp(32px, 5vw, 52px);
+      font-weight: 800;
+      line-height: 1.1;
+      letter-spacing: -0.03em;
+    }
+
+    .hero h1 .hl { color: var(--accent); }
+
+    .hero-sub {
+      margin: 16px auto 0;
+      max-width: 660px;
+      font-size: 17px;
+      color: var(--secondary);
+    }
+
+    .cta-row {
+      margin-top: 28px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 12px;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 12px 22px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      font: inherit;
+      font-size: 14.5px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: transform 0.12s ease, background 0.14s ease, border-color 0.14s ease;
+    }
+
+    .btn:hover { border-color: var(--border-strong); transform: translateY(-1px); }
+
+    .btn.primary {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #ffffff;
+      box-shadow: 0 10px 24px -8px rgba(79, 70, 229, 0.55);
+    }
+
+    .btn.primary:hover { background: var(--accent-hover); border-color: var(--accent-hover); }
+
+    /* Interactive Try-It Box */
+    .try-box {
+      margin: 34px auto 0;
+      max-width: 660px;
+      text-align: left;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px 18px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .try-head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 10px;
+      font-size: 13px;
+      font-weight: 700;
+    }
+
+    .try-chips {
+      display: inline-flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .chip {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      font-weight: 600;
+      padding: 3px 9px;
+      border-radius: 6px;
+      border: 1px solid transparent;
+      background: var(--accent-soft);
+      color: var(--accent);
+      cursor: pointer;
+    }
+
+    .chip:hover { border-color: var(--accent); }
+
+    .try-input {
+      width: 100%;
+      min-height: 76px;
+      padding: 11px 13px;
+      border-radius: 10px;
+      border: 1.5px solid var(--border);
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--font-sans);
+      font-size: 14px;
+      line-height: 1.5;
+      resize: vertical;
+      outline: none;
+    }
+
+    .try-input:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px var(--accent-soft);
+    }
+
+    .try-hint {
+      margin-top: 8px;
+      font-size: 12.5px;
+      color: var(--muted);
+    }
+
+    /* Hero Showcase */
+    .showcase-wrap {
+      margin-top: 40px;
+      border-radius: 16px;
+      overflow: hidden;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      box-shadow: var(--shadow-lg);
+    }
+
+    .showcase-wrap img {
+      width: 100%;
+      display: block;
+    }
+
+    /* Sections */
+    .section {
+      padding: 64px 0;
+    }
+
+    .section-head {
+      text-align: center;
+      max-width: 640px;
+      margin: 0 auto 34px;
+    }
+
+    .section-head h2 {
+      margin: 0;
+      font-size: clamp(24px, 3.2vw, 34px);
+      font-weight: 800;
+      letter-spacing: -0.025em;
+      line-height: 1.2;
+    }
+
+    .section-head p {
+      margin: 10px 0 0;
+      color: var(--secondary);
+      font-size: 15.5px;
+    }
+
+    .feature-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 16px;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 22px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .card-icon {
+      width: 38px;
+      height: 38px;
+      border-radius: 10px;
+      background: var(--accent-soft);
+      color: var(--accent);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 14px;
+    }
+
+    .card h3 {
+      margin: 0 0 6px;
+      font-size: 16px;
+      font-weight: 700;
+    }
+
+    .card p {
+      margin: 0;
+      font-size: 14px;
+      color: var(--secondary);
+    }
+
+    .mono {
+      font-family: var(--font-mono);
+      font-size: 0.9em;
+      padding: 1px 6px;
+      border-radius: 5px;
+      background: var(--accent-soft);
+      color: var(--accent);
+      font-weight: 600;
+    }
+
+    /* Gallery Tabs */
+    .gallery-tabs {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 8px;
+      margin-bottom: 20px;
+    }
+
+    .g-tab {
+      padding: 8px 15px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--secondary);
+      font: inherit;
+      font-size: 13.5px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .g-tab.active {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #ffffff;
+    }
+
+    .gallery-frame {
+      border-radius: 16px;
+      overflow: hidden;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      box-shadow: var(--shadow-lg);
+    }
+
+    .gallery-frame img {
+      width: 100%;
+      display: block;
+    }
+
+    /* Privacy Banner */
+    .privacy-banner {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 34px 32px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 24px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .privacy-banner h2 {
+      margin: 0 0 8px;
+      font-size: 24px;
+      letter-spacing: -0.02em;
+    }
+
+    .privacy-banner p {
+      margin: 0;
+      max-width: 580px;
+      color: var(--secondary);
+      font-size: 14.5px;
+    }
+
+    .pill-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 14px;
+    }
+
+    .ok-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 11px;
+      border-radius: 999px;
+      background: var(--success-soft);
+      color: var(--success);
+      font-size: 12.5px;
+      font-weight: 700;
+    }
+
+    /* Footer */
+    .footer {
+      border-top: 1px solid var(--border);
+      padding: 28px 0 40px;
+      color: var(--muted);
+      font-size: 13.5px;
+    }
+
+    .footer-inner {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+    }
+
+    .footer-links {
+      display: inline-flex;
+      gap: 18px;
+      font-weight: 600;
+    }
+
+    .footer-links a:hover { color: var(--accent); }
+
+    @media (max-width: 860px) {
+      .feature-grid { grid-template-columns: 1fr; }
+      .nav-links { display: none; }
+      .hero { padding: 42px 0 28px; }
+      .privacy-banner { padding: 24px 20px; }
+    }
+  </style>
+</head>
+<body>
+  <header class="nav">
+    <div class="container nav-inner">
+      <a class="brand" href="#">
+        <img src="assets/icon128.png" alt="Quick Text Templates icon" />
+        <span data-i18n="brand">Quick Text Templates</span>
+      </a>
+
+      <nav class="nav-links" aria-label="Primary">
+        <a href="#features" data-i18n="navFeatures">Features</a>
+        <a href="#preview" data-i18n="navPreview">Preview</a>
+        <a href="#privacy" data-i18n="navPrivacy">Privacy</a>
+        <a href="privacy-policy.html" data-i18n="navPolicy">Privacy Policy</a>
+      </nav>
+
+      <div class="nav-controls">
+        <div class="seg" role="group" aria-label="Language">
+          <button id="langEn" type="button" class="active">EN</button>
+          <button id="langTr" type="button">TR</button>
+        </div>
+        <button id="themeToggle" type="button" class="icon-btn" title="Toggle theme" aria-label="Toggle theme">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="5"></circle>
+            <line x1="12" y1="1" x2="12" y2="3"></line>
+            <line x1="12" y1="21" x2="12" y2="23"></line>
+            <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line>
+            <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line>
+            <line x1="1" y1="12" x2="3" y2="12"></line>
+            <line x1="21" y1="12" x2="23" y2="12"></line>
+            <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line>
+            <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line>
+          </svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <section class="hero">
+      <div class="container">
+        <div class="eyebrow" data-i18n="eyebrow">Free · Unlimited · 100% Local Chrome Extension</div>
+        <h1 data-i18n-html="heroTitle">Type short triggers.<br/>Send <span class="hl">full replies instantly.</span></h1>
+        <p class="hero-sub" data-i18n="heroSub">
+          Save repetitive replies, prices, links, and notes once — expand them in a split second across WhatsApp Web, Gmail, Instagram DM, LinkedIn, ChatGPT, and every web editor.
+        </p>
+
+        <div class="cta-row">
+          <a id="cwsLink" class="btn primary" href="#preview" target="_blank" rel="noopener noreferrer" data-i18n="ctaPrimary">Add to Chrome — Free</a>
+          <a class="btn" href="privacy-policy.html" data-i18n="ctaPolicy">Privacy Policy</a>
+        </div>
+
+        <div class="try-box">
+          <div class="try-head">
+            <span data-i18n="tryLabel">Try it right here:</span>
+            <div class="try-chips">
+              <button type="button" class="chip" data-demo=";hi">;hi</button>
+              <button type="button" class="chip" data-demo=";price">;price</button>
+              <button type="button" class="chip" data-demo=";followup">;followup</button>
+              <button type="button" class="chip" data-demo=";update">;update</button>
+            </div>
+          </div>
+          <textarea id="demoBox" class="try-input" data-i18n-placeholder="tryPlaceholder" placeholder="Type ;price and press Space or Tab (or click a shortcut above)..."></textarea>
+          <div class="try-hint" data-i18n="tryHint">Tip: Type a trigger followed by Space or Tab to see dynamic {{cursor}}, {{date}}, and {{time}} expansion live.</div>
+        </div>
+
+        <div class="showcase-wrap">
+          <img src="assets/01-instant-expansion.png" alt="Quick Text Templates instant expansion preview" />
+        </div>
+      </div>
+    </section>
+
+    <section id="features" class="section">
+      <div class="container">
+        <div class="section-head">
+          <h2 data-i18n="featTitle">Built for speed, designed to stay out of your way.</h2>
+          <p data-i18n="featSub">No accounts, no subscriptions, no template caps — just clean, reliable text expansion wherever you write.</p>
+        </div>
+
+        <div class="feature-grid">
+          <article class="card">
+            <div class="card-icon" aria-hidden="true">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polyline></svg>
+            </div>
+            <h3 data-i18n="f1Title">Trigger &amp; Instant Expansion</h3>
+            <p data-i18n="f1Desc">Expand after Space/Tab or instantly on the last character. Expanded by mistake? Press Ctrl + Z to revert cleanly back to your trigger.</p>
+          </article>
+
+          <article class="card">
+            <div class="card-icon" aria-hidden="true">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path></svg>
+            </div>
+            <h3 data-i18n="f2Title">Multi-Line Safe in Chat Apps</h3>
+            <p data-i18n="f2Desc">Inserts multi-line templates cleanly into WhatsApp Web, Instagram DM, Meta Business Suite, Gmail, LinkedIn, ChatGPT, and Gemini without accidental send.</p>
+          </article>
+
+          <article class="card">
+            <div class="card-icon" aria-hidden="true">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
+            </div>
+            <h3 data-i18n="f3Title">Quick Picker (Ctrl + Shift + Space)</h3>
+            <p data-i18n="f3Desc">Forgot a trigger? Open the floating Quick Picker inside any editor, search by title, folder, or alias, and insert with Enter.</p>
+          </article>
+
+          <article class="card">
+            <div class="card-icon" aria-hidden="true">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="4 17 10 11 4 5"></polyline><line x1="12" y1="19" x2="20" y2="19"></line></svg>
+            </div>
+            <h3 data-i18n="f4Title">Aliases &amp; Dynamic Variables</h3>
+            <p data-i18n="f4Desc">Assign multiple aliases (::hi, .h) to one template and automate typing with {{cursor}}, {{date}}, and {{time}} placeholders.</p>
+          </article>
+
+          <article class="card">
+            <div class="card-icon" aria-hidden="true">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path></svg>
+            </div>
+            <h3 data-i18n="f5Title">Granular Site Control &amp; Safety</h3>
+            <p data-i18n="f5Desc">Approve only specific sites or run everywhere with an exclude list. Automatically disabled in password fields, card inputs, and code editors.</p>
+          </article>
+
+          <article class="card">
+            <div class="card-icon" aria-hidden="true">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" y1="15" x2="12" y2="3"></line></svg>
+            </div>
+            <h3 data-i18n="f6Title">Clean Dashboard &amp; JSON Backup</h3>
+            <p data-i18n="f6Desc">Organize unlimited templates with color-coded folders, pinned favorites, bulk tools, Light/Dark themes, and one-click JSON export/import.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section id="preview" class="section" style="padding-top: 12px;">
+      <div class="container">
+        <div class="section-head">
+          <h2 data-i18n="prevTitle">See it in action</h2>
+          <p data-i18n="prevSub">Explore the Light &amp; Dark dashboard, Quick Picker overlay, and per-site permission controls.</p>
+        </div>
+
+        <div class="gallery-tabs" role="tablist">
+          <button type="button" class="g-tab active" data-img="assets/02-dashboard-light.png" data-i18n="tabDash">Dashboard</button>
+          <button type="button" class="g-tab" data-img="assets/03-quick-picker.png" data-i18n="tabPicker">Quick Picker</button>
+          <button type="button" class="g-tab" data-img="assets/04-popup-site-control.png" data-i18n="tabSites">Site Control &amp; Popup</button>
+          <button type="button" class="g-tab" data-img="assets/05-dark-mode-local.png" data-i18n="tabDark">Dark Mode &amp; Aliases</button>
+        </div>
+
+        <div class="gallery-frame">
+          <img id="galleryImg" src="assets/02-dashboard-light.png" alt="Quick Text Templates preview" />
+        </div>
+      </div>
+    </section>
+
+    <section id="privacy" class="section" style="padding-top: 12px;">
+      <div class="container">
+        <div class="privacy-banner">
+          <div>
+            <h2 data-i18n="privTitle">100% Local. Zero Cloud. Zero Tracking.</h2>
+            <p data-i18n="privDesc">Your templates, folders, and preferences never leave your browser. Quick Text Templates makes zero external network calls and requires no sign-up.</p>
+            <div class="pill-list">
+              <span class="ok-pill" data-i18n="pill1">✓ No Account Needed</span>
+              <span class="ok-pill" data-i18n="pill2">✓ Zero Analytics</span>
+              <span class="ok-pill" data-i18n="pill3">✓ Offline First</span>
+              <span class="ok-pill" data-i18n="pill4">✓ Local JSON Backup</span>
+            </div>
+          </div>
+          <a class="btn primary" href="privacy-policy.html" data-i18n="privBtn">Read Privacy Policy →</a>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="container footer-inner">
+      <span data-i18n="footerCopy">Quick Text Templates — v1.0.0 · Free &amp; Local Chrome Extension</span>
+      <div class="footer-links">
+        <a href="#features" data-i18n="navFeatures">Features</a>
+        <a href="#preview" data-i18n="navPreview">Preview</a>
+        <a href="privacy-policy.html" data-i18n="navPolicy">Privacy Policy</a>
+        <a href="mailto:spar.kodex@gmail.com" data-i18n="navSupport">Support</a>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    // Replace with your live Chrome Web Store URL once approved:
+    const CHROME_STORE_URL = '';
+
+    const STRINGS = {
+      en: {
+        docTitle: 'Quick Text Templates — Fast, Private Text Expander for Chrome',
+        brand: 'Quick Text Templates',
+        navFeatures: 'Features',
+        navPreview: 'Preview',
+        navPrivacy: 'Privacy',
+        navPolicy: 'Privacy Policy',
+        navSupport: 'Support',
+        eyebrow: 'Free · Unlimited · 100% Local Chrome Extension',
+        heroTitle: 'Type short triggers.<br/>Send <span class="hl">full replies instantly.</span>',
+        heroSub: 'Save repetitive replies, prices, links, and notes once — expand them in a split second across WhatsApp Web, Gmail, Instagram DM, LinkedIn, ChatGPT, and every web editor.',
+        ctaPrimary: 'Add to Chrome — Free',
+        ctaSoon: 'Coming Soon to Chrome Web Store',
+        ctaPolicy: 'Privacy Policy',
+        tryLabel: 'Try it right here:',
+        tryPlaceholder: 'Type ;price and press Space or Tab (or click a shortcut above)...',
+        tryHint: 'Tip: Type a trigger followed by Space or Tab to see dynamic {{cursor}}, {{date}}, and {{time}} expansion live.',
+        featTitle: 'Built for speed, designed to stay out of your way.',
+        featSub: 'No accounts, no subscriptions, no template caps — just clean, reliable text expansion wherever you write.',
+        f1Title: 'Trigger & Instant Expansion',
+        f1Desc: 'Expand after Space/Tab or instantly on the last character. Expanded by mistake? Press Ctrl + Z to revert cleanly back to your trigger.',
+        f2Title: 'Multi-Line Safe in Chat Apps',
+        f2Desc: 'Inserts multi-line templates cleanly into WhatsApp Web, Instagram DM, Meta Business Suite, Gmail, LinkedIn, ChatGPT, and Gemini without accidental send.',
+        f3Title: 'Quick Picker (Ctrl + Shift + Space)',
+        f3Desc: 'Forgot a trigger? Open the floating Quick Picker inside any editor, search by title, folder, or alias, and insert with Enter.',
+        f4Title: 'Aliases & Dynamic Variables',
+        f4Desc: 'Assign multiple aliases (::hi, .h) to one template and automate typing with {{cursor}}, {{date}}, and {{time}} placeholders.',
+        f5Title: 'Granular Site Control & Safety',
+        f5Desc: 'Approve only specific sites or run everywhere with an exclude list. Automatically disabled in password fields, card inputs, and code editors.',
+        f6Title: 'Clean Dashboard & JSON Backup',
+        f6Desc: 'Organize unlimited templates with color-coded folders, pinned favorites, bulk tools, Light/Dark themes, and one-click JSON export/import.',
+        prevTitle: 'See it in action',
+        prevSub: 'Explore the Light & Dark dashboard, Quick Picker overlay, and per-site permission controls.',
+        tabDash: 'Dashboard',
+        tabPicker: 'Quick Picker',
+        tabSites: 'Site Control & Popup',
+        tabDark: 'Dark Mode & Aliases',
+        privTitle: '100% Local. Zero Cloud. Zero Tracking.',
+        privDesc: 'Your templates, folders, and preferences never leave your browser. Quick Text Templates makes zero external network calls and requires no sign-up.',
+        pill1: '✓ No Account Needed',
+        pill2: '✓ Zero Analytics',
+        pill3: '✓ Offline First',
+        pill4: '✓ Local JSON Backup',
+        privBtn: 'Read Privacy Policy →',
+        footerCopy: 'Quick Text Templates — v1.0.0 · Free & Local Chrome Extension'
+      },
+      tr: {
+        docTitle: 'Hızlı Metin Şablonları — Ücretsiz ve Yerel Chrome Hazır Yanıt Eklentisi',
+        brand: 'Hızlı Metin Şablonları',
+        navFeatures: 'Özellikler',
+        navPreview: 'Önizleme',
+        navPrivacy: 'Gizlilik',
+        navPolicy: 'Gizlilik Politikası',
+        navSupport: 'Destek',
+        eyebrow: 'Ücretsiz · Sınırsız · %100 Yerel Chrome Eklentisi',
+        heroTitle: 'Kısa tetikleyici yaz.<br/><span class="hl">Tam yanıtı anında gönder.</span>',
+        heroSub: 'Sık kullandığınız yanıtları, fiyatları, IBAN ve notları bir kez kaydedin — WhatsApp Web, Gmail, Instagram DM, LinkedIn, ChatGPT ve tüm editörlerde saniyeler içinde genişletin.',
+        ctaPrimary: 'Chrome\'a Ekle — Ücretsiz',
+        ctaSoon: 'Yakında Chrome Web Store\'da',
+        ctaPolicy: 'Gizlilik Politikası',
+        tryLabel: 'Hemen burada dene:',
+        tryPlaceholder: ';price yazıp Boşluk veya Tab tuşuna basın (ya da yukarıdaki kısayollara tıklayın)...',
+        tryHint: 'İpucu: Bir tetikleyici yazıp Boşluk veya Tab\'a basarak {{cursor}}, {{date}} ve {{time}} genişlemesini canlı görün.',
+        featTitle: 'Hız için tasarlandı, işinizin önüne geçmez.',
+        featSub: 'Üyelik yok, abonelik yok, şablon sınırı yok — yazı yazdığınız her yerde sade ve güvenilir metin genişletme.',
+        f1Title: 'Boşluk/Tab veya Anında Genişletme',
+        f1Desc: 'Boşluk/Tab sonrası veya son harfte anında genişletin. Yanlışlıkla açılırsa Ctrl + Z ile temizce tetikleyiciye geri dönün.',
+        f2Title: 'Sohbet Uygulamalarında Çok Satırlı Güvenli Yazım',
+        f2Desc: 'WhatsApp Web, Instagram DM, Meta Business Suite, Gmail, LinkedIn, ChatGPT ve Gemini\'de mesajı erken göndermeden çok satırlı şablon ekler.',
+        f3Title: 'Hızlı Seçici (Ctrl + Shift + Space)',
+        f3Desc: 'Tetikleyiciyi unuttunuz mu? Herhangi bir metin kutusunda Hızlı Seçici\'yi açın, başlık veya klasörle arayıp Enter ile ekleyin.',
+        f4Title: 'Takma Adlar ve Dinamik Değişkenler',
+        f4Desc: 'Aynı şablona birden fazla takma ad (::merhaba, .m) tanımlayın; {{cursor}}, {{date}} ve {{time}} ile yazımı otomatikleştirin.',
+        f5Title: 'Esnek Site İzni ve Güvenlik',
+        f5Desc: 'Yalnızca onayladığınız sitelerde veya hariç tutma listesiyle her yerde çalıştırın. Şifre, kart ve kod editörlerinde otomatik devre dışı kalır.',
+        f6Title: 'Ferah Yönetim Paneli ve JSON Yedekleme',
+        f6Desc: 'Renkli klasörler, sabitlenenler, toplu seçim, Açık/Koyu tema ve tek tıkla JSON yedekleme/aktarma ile sınırsız şablon yönetin.',
+        prevTitle: 'Eklentiyi yakından görün',
+        prevSub: 'Açık ve koyu tema yönetim paneli, Hızlı Seçici ve site izin kontrolleri.',
+        tabDash: 'Yönetim Paneli',
+        tabPicker: 'Hızlı Seçici',
+        tabSites: 'Site İzni & Popup',
+        tabDark: 'Koyu Tema & Takma Adlar',
+        privTitle: '%100 Yerel. Sıfır Bulut. Sıfır İzleme.',
+        privDesc: 'Şablonlarınız, klasörleriniz ve tercihleriniz tarayıcınızdan asla dışarı çıkmaz. Dış ağ isteği yoktur, üyelik gerektirmez.',
+        pill1: '✓ Üyelik Yok',
+        pill2: '✓ Sıfır Analitik',
+        pill3: '✓ Çevrimdışı Çalışır',
+        pill4: '✓ Yerel JSON Yedek',
+        privBtn: 'Gizlilik Politikasını Oku →',
+        footerCopy: 'Hızlı Metin Şablonları — v1.0.0 · Ücretsiz ve Yerel Chrome Eklentisi'
+      }
+    };
+
+    const DEMO_SNIPPETS = {
+      ';hi': 'Hi {{cursor}}, how can I help you today?',
+      ';price': 'Hi! Thanks for reaching out.\nThe current price is ${{cursor}} — free shipping is included.',
+      ';followup': 'Thanks for reaching out.\nI\'ve noted your request ({{date}}) and will get back to you shortly.',
+      ';update': 'Update as of {{time}}: {{cursor}}'
+    };
+
+    let currentLang = 'en';
+
+    function formatDate(d) {
+      return d.toISOString().slice(0, 10);
+    }
+
+    function formatTime(d) {
+      return String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0');
+    }
+
+    function resolveDemo(raw) {
+      const now = new Date();
+      let text = raw
+        .replace(/\{\{date\}\}/gi, formatDate(now))
+        .replace(/\{\{time\}\}/gi, formatTime(now));
+      const idx = text.indexOf('{{cursor}}');
+      if (idx >= 0) {
+        return { text: text.replace(/\{\{cursor\}\}/gi, ''), cursor: idx };
+      }
+      return { text, cursor: text.length };
+    }
+
+    function applyLang(lang) {
+      currentLang = lang === 'tr' ? 'tr' : 'en';
+      const dict = STRINGS[currentLang];
+      document.documentElement.lang = currentLang;
+      document.title = dict.docTitle;
+      document.getElementById('langEn').classList.toggle('active', currentLang === 'en');
+      document.getElementById('langTr').classList.toggle('active', currentLang === 'tr');
+
+      document.querySelectorAll('[data-i18n]').forEach((el) => {
+        const key = el.getAttribute('data-i18n');
+        if (dict[key]) el.textContent = dict[key];
+      });
+      document.querySelectorAll('[data-i18n-html]').forEach((el) => {
+        const key = el.getAttribute('data-i18n-html');
+        if (dict[key]) el.innerHTML = dict[key];
+      });
+      document.querySelectorAll('[data-i18n-placeholder]').forEach((el) => {
+        const key = el.getAttribute('data-i18n-placeholder');
+        if (dict[key]) el.setAttribute('placeholder', dict[key]);
+      });
+
+      const cta = document.getElementById('cwsLink');
+      if (CHROME_STORE_URL) {
+        cta.href = CHROME_STORE_URL;
+        cta.target = '_blank';
+        cta.textContent = dict.ctaPrimary;
+      } else {
+        cta.href = '#preview';
+        cta.removeAttribute('target');
+        cta.textContent = dict.ctaSoon;
+      }
+    }
+
+    // Interactive try-it sandbox
+    const demoBox = document.getElementById('demoBox');
+    function expandTriggerInBox(trigger) {
+      const template = DEMO_SNIPPETS[trigger];
+      if (!template) return false;
+      const { text, cursor } = resolveDemo(template);
+      const pos = demoBox.selectionStart ?? demoBox.value.length;
+      const before = demoBox.value.slice(0, pos);
+      const after = demoBox.value.slice(demoBox.selectionEnd ?? pos);
+      const replacedBefore = before.endsWith(trigger)
+        ? before.slice(0, before.length - trigger.length)
+        : before;
+      demoBox.value = replacedBefore + text + after;
+      const caret = replacedBefore.length + cursor;
+      demoBox.focus();
+      demoBox.setSelectionRange(caret, caret);
+      return true;
+    }
+
+    demoBox.addEventListener('keydown', (e) => {
+      if (e.key !== ' ' && e.key !== 'Tab') return;
+      const pos = demoBox.selectionStart ?? demoBox.value.length;
+      const before = demoBox.value.slice(0, pos);
+      const match = Object.keys(DEMO_SNIPPETS).find((t) =>
+        before.toLowerCase().endsWith(t) &&
+        (before.length === t.length || /\s/.test(before[before.length - t.length - 1]))
+      );
+      if (match) {
+        e.preventDefault();
+        expandTriggerInBox(match);
+      }
+    });
+
+    document.querySelectorAll('[data-demo]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const trig = btn.getAttribute('data-demo');
+        demoBox.value = trig;
+        demoBox.focus();
+        demoBox.setSelectionRange(trig.length, trig.length);
+        setTimeout(() => expandTriggerInBox(trig), 180);
+      });
+    });
+
+    // Gallery tabs
+    document.querySelectorAll('.g-tab').forEach((tab) => {
+      tab.addEventListener('click', () => {
+        document.querySelectorAll('.g-tab').forEach((t) => t.classList.remove('active'));
+        tab.classList.add('active');
+        document.getElementById('galleryImg').src = tab.getAttribute('data-img');
+      });
+    });
+
+    // Language & theme toggles (English default)
+    document.getElementById('langEn').onclick = () => applyLang('en');
+    document.getElementById('langTr').onclick = () => applyLang('tr');
+
+    const prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+    if (prefersDark) document.documentElement.setAttribute('data-theme', 'dark');
+    document.getElementById('themeToggle').onclick = () => {
+      const next = document.documentElement.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+      document.documentElement.setAttribute('data-theme', next);
+    };
+
+    const urlLang = new URLSearchParams(location.search).get('lang');
+    applyLang(urlLang === 'tr' ? 'tr' : 'en');
+  </script>
+</body>
+</html>
+
